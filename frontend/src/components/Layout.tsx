@@ -118,8 +118,8 @@ export const Layout: React.FC<LayoutProps> = ({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">{children}</div>
       </main>
 
-      {/* 手机端底部导航 */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-zinc-200/80 px-1 py-1.5 grid grid-cols-5">
+      {/* 手机端底部导航（适配全面屏底部安全区） */}
+      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-zinc-200/80 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.key;
