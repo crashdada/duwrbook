@@ -11,7 +11,7 @@
 2. 在你的 GitHub 仓库进入 **Settings → Secrets and variables → Actions → New repository secret**，添加 2 个 Secret：
    - `DOCKERHUB_USERNAME`：你的 Docker Hub 用户名
    - `DOCKERHUB_TOKEN`：刚才创建的 Docker Hub Access Token
-3. 将本项目推送到 GitHub 的 `main` 分支，Actions 即会自动构建并推送 `crashdada/duwrbook:latest` 与 `crashdada/duwrbook:0.3.0`。
+3. 将本项目推送到 GitHub 的 `main` 分支，Actions 即会自动构建并推送 `dudumin/duwrbook:latest` 与 `dudumin/duwrbook:0.3.0`。
 
 ### x86 NAS 极简部署与一键更新（无需在 NAS 上存源码/编译）
 在 NAS 上新建一个目录（如 `/volume1/docker/duwrbook`），只需放入 2 个文件：

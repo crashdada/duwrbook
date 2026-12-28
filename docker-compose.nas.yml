@@ -5,7 +5,7 @@
 
 services:
   duwrbook:
-    image: ${DOCKERHUB_IMAGE:-crashdada/duwrbook:latest}
+    image: ${DOCKERHUB_IMAGE:-dudumin/duwrbook:latest}
     platform: linux/amd64
     container_name: duwrbook
     restart: unless-stopped
