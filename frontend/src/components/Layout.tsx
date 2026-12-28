@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Camera, LayoutDashboard, Printer, Settings, Sparkles } from 'lucide-react';
+import { BookOpen, Camera, LayoutDashboard, Printer, Settings } from 'lucide-react';
 
 export type TabKey = 'home' | 'capture' | 'mistakes' | 'print' | 'settings';
 
@@ -31,9 +31,11 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* 桌面端极简左侧栏 */}
       <aside className="no-print hidden md:flex md:flex-col md:w-60 md:shrink-0 border-r border-zinc-200/80 bg-white px-4 py-6 sticky top-0 h-screen">
         <div className="flex items-center gap-2.5 px-2 mb-8">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-600/20">
-            <Sparkles className="w-5 h-5" />
-          </div>
+          <img
+            src="/logo.svg"
+            alt="拾错 duwrbook"
+            className="w-9 h-9 rounded-xl shadow-sm shadow-indigo-600/20 shrink-0"
+          />
           <div>
             <div className="font-semibold text-[15px] tracking-tight text-zinc-900">拾错 duwrbook</div>
             <div className="text-[11px] text-zinc-400">中学全科智能错题本</div>
@@ -90,10 +92,12 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* 手机端顶部极简栏 */}
       <header className="no-print md:hidden sticky top-0 z-20 flex items-center justify-between px-4 h-14 bg-white/90 backdrop-blur border-b border-zinc-200/80">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <span className="font-semibold text-sm text-zinc-900">拾错 · 智能错题本</span>
+          <img
+            src="/logo.svg"
+            alt="拾错 duwrbook"
+            className="w-7 h-7 rounded-lg shrink-0"
+          />
+          <span className="font-semibold text-sm text-zinc-900">拾错 · duwrbook</span>
           <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-mono text-[10px]">
             v{__APP_VERSION__}
           </span>
