@@ -83,9 +83,9 @@ def _crop_figure_boxes(img_path: Path, boxes: list[list[int]]) -> list[str]:
             w, h = img.size
             for box in boxes[:3]:
                 ymin, xmin, ymax, xmax = box
-                # 稍微留 1.5% 边距防止切掉标注字母
-                pad_y = int(h * 0.015)
-                pad_x = int(w * 0.015)
+                # 上下收紧边距避免带入相邻题干文字与括号答案，左右保留 1% 防切字母
+                pad_y = int(h * 0.004)
+                pad_x = int(w * 0.01)
                 left = max(0, int(w * xmin / 1000.0) - pad_x)
                 top = max(0, int(h * ymin / 1000.0) - pad_y)
                 right = min(w, int(w * xmax / 1000.0) + pad_x)

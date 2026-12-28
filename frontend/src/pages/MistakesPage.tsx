@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Eraser,
   GripVertical,
   Loader2,
   Pencil,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api';
+import { FigureEraserModal } from '../components/FigureEraserModal';
 import {
   CropRect,
   ImageCropper,
@@ -81,6 +83,7 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({
   const [enhanceCrop, setEnhanceCrop] = useState<boolean>(true);
   const [savingFigure, setSavingFigure] = useState<boolean>(false);
   const [enhancingFp, setEnhancingFp] = useState<string | null>(null);
+  const [erasingFp, setErasingFp] = useState<string | null>(null);
   const [draggedFigIdx, setDraggedFigIdx] = useState<number | null>(null);
   const [dragOverFigIdx, setDragOverFigIdx] = useState<number | null>(null);
   const [genDifficulty, setGenDifficulty] = useState<'easier' | 'same' | 'harder'>('same');
@@ -229,6 +232,19 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({
     } finally {
       setEnhancingFp(null);
     }
+  };
+
+  const handleSaveErasedFigure = async (fp: string, blob: Blob) => {
+    if (!selected) return;
+    const up = await api.uploadImage(blob, {
+      subject: selected.subject,
+      kind: 'figure',
+      enhance: false,
+    });
+    const nextPaths = selected.figure_paths.map((item) => (item === fp ? up.filename : item));
+    const updated = await api.updateMistake(selected.id, { figure_paths: nextPaths });
+    setSelected(updated);
+    setMistakes((prev) => prev.map((m) => (m.id === selected.id ? updated : m)));
   };
 
   const handleRemoveFigure = async (fp: string) => {
@@ -816,20 +832,31 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({
                               </div>
 
                               <div className="flex items-center justify-between gap-1">
-                                <button
-                                  type="button"
-                                  disabled={enhancingFp === fp}
-                                  onClick={() => handleEnhanceFigure(fp)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-[11px] font-medium text-zinc-600 transition"
-                                  title="去除纸张发黄、阴影与背面透出的线段/字迹"
-                                >
-                                  {enhancingFp === fp ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" />
-                                  ) : (
-                                    <Wand2 className="w-3 h-3" />
-                                  )}
-                                  去背印
-                                </button>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={enhancingFp === fp}
+                                    onClick={() => handleEnhanceFigure(fp)}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-[11px] font-medium text-zinc-600 transition"
+                                    title="去除纸张发黄、阴影与背面透出的线段/字迹"
+                                  >
+                                    {enhancingFp === fp ? (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    ) : (
+                                      <Wand2 className="w-3 h-3" />
+                                    )}
+                                    去背印
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setErasingFp(fp)}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-[11px] font-medium text-zinc-600 transition"
+                                    title="手动涂白擦除图上残留的答案、手写圈画或无关文字"
+                                  >
+                                    <Eraser className="w-3 h-3" />
+                                    涂抹
+                                  </button>
+                                </div>
 
                                 {selected.figure_paths.length > 1 && (
                                   <div className="inline-flex items-center gap-0.5">
@@ -1167,6 +1194,13 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({
             )}
           </div>
         </div>
+      )}
+      {erasingFp && (
+        <FigureEraserModal
+          imageUrl={`/uploads/${erasingFp}`}
+          onClose={() => setErasingFp(null)}
+          onSave={(blob) => handleSaveErasedFigure(erasingFp, blob)}
+        />
       )}
     </div>
   );
