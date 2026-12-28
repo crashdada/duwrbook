@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 拾错 WrongBook — x86 NAS Docker 一键安全更新脚本
+# 拾错 duwrbook — x86 NAS Docker 一键安全更新脚本
 # 同时兼容两种部署模式：
 #   1) Docker Hub 镜像拉取模式（推荐，NAS 目录只需 docker-compose.yml + update.sh）
 #   2) 本地源码构建模式（目录含 Dockerfile）
@@ -9,7 +9,7 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
 
-PORT="${WRONGBOOK_PORT:-8080}"
+PORT="${DUWRBOOK_PORT:-8080}"
 
 if docker compose version >/dev/null 2>&1; then
   COMPOSE_CMD="docker compose"
@@ -32,10 +32,10 @@ echo "==> [1/4] 当前运行版本：v${OLD_VER}"
 if [ -f "data/wrongbook.db" ]; then
   mkdir -p data/backups
   TS="$(date +%Y%m%d_%H%M%S)"
-  BACKUP_FILE="data/backups/wrongbook_v${OLD_VER}_${TS}.db"
+  BACKUP_FILE="data/backups/duwrbook_v${OLD_VER}_${TS}.db"
   cp "data/wrongbook.db" "$BACKUP_FILE"
   echo "==> [2/4] 已自动备份数据库至：${BACKUP_FILE}"
-  ls -1t data/backups/wrongbook_*.db 2>/dev/null | tail -n +11 | xargs -r rm -f
+  ls -1t data/backups/duwrbook_*.db 2>/dev/null | tail -n +11 | xargs -r rm -f
 else
   echo "==> [2/4] 首次部署或暂无数据库，跳过备份"
 fi
@@ -67,5 +67,5 @@ for i in $(seq 1 20); do
   sleep 1
 done
 
-echo "⚠️ 容器已启动，但健康检查超时，请执行 docker logs wrongbook 查看日志。"
+echo "⚠️ 容器已启动，但健康检查超时，请执行 docker logs duwrbook 查看日志。"
 exit 1

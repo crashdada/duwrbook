@@ -120,10 +120,10 @@ def download_db_backup(background_tasks: BackgroundTasks):
 
     ver = get_app_version()
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    download_name = f"wrongbook_v{ver}_{ts}.db"
+    download_name = f"duwrbook_v{ver}_{ts}.db"
 
     # 使用 SQLite 在线安全热备，确保并发读写时不损坏文件
-    fd, tmp_path = tempfile.mkstemp(prefix="wrongbook_backup_", suffix=".db")
+    fd, tmp_path = tempfile.mkstemp(prefix="duwrbook_backup_", suffix=".db")
     os.close(fd)
     try:
         src = sqlite3.connect(str(DB_PATH))

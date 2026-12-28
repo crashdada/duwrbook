@@ -4,13 +4,13 @@
 #   2. 后续更新直接执行：bash update.sh
 
 services:
-  wrongbook:
-    image: ${DOCKERHUB_IMAGE:-crashdada/wrongbook:latest}
+  duwrbook:
+    image: ${DOCKERHUB_IMAGE:-crashdada/duwrbook:latest}
     platform: linux/amd64
-    container_name: wrongbook
+    container_name: duwrbook
     restart: unless-stopped
     ports:
-      - "${WRONGBOOK_PORT:-8080}:8080"
+      - "${DUWRBOOK_PORT:-8080}:8080"
     volumes:
       - ./data:/app/data
     environment:

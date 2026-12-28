@@ -11,7 +11,7 @@ from .routes import capture, mistakes, settings, system, variants, worksheets
 VERSION_FILE = BASE_DIR / "VERSION"
 APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "0.2.0"
 
-app = FastAPI(title="拾错 WrongBook", version=APP_VERSION)
+app = FastAPI(title="拾错 duwrbook", version=APP_VERSION)
 
 app.add_middleware(
     CORSMiddleware,

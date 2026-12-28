@@ -1,4 +1,4 @@
-# 拾错 · WrongBook（中学全科智能错题本）
+# 拾错 · duwrbook（中学全科智能错题本）
 
 面向家庭/个人自用的极简网页版错题本：手机浏览器拍试卷自动去手写采集 → 结构化错题本管理 → 举一反三生成变式新题（理科自动独立复算验算）→ A4 纸张一键排版打印。
 
@@ -11,11 +11,11 @@
 2. 在你的 GitHub 仓库进入 **Settings → Secrets and variables → Actions → New repository secret**，添加 2 个 Secret：
    - `DOCKERHUB_USERNAME`：你的 Docker Hub 用户名
    - `DOCKERHUB_TOKEN`：刚才创建的 Docker Hub Access Token
-3. 将本项目推送到 GitHub 的 `main` 分支，Actions 即会自动构建并推送 `<你的用户名>/wrongbook:latest` 与 `<你的用户名>/wrongbook:0.3.0`。
+3. 将本项目推送到 GitHub 的 `main` 分支，Actions 即会自动构建并推送 `crashdada/duwrbook:latest` 与 `crashdada/duwrbook:0.3.0`。
 
 ### x86 NAS 极简部署与一键更新（无需在 NAS 上存源码/编译）
-在 NAS 上新建一个目录（如 `/volume1/docker/wrongbook`），只需放入 2 个文件：
-- 将 [`docker-compose.nas.yml`](docker-compose.nas.yml) 改名为 `docker-compose.yml`，并把其中的 `your-dockerhub-username` 改成你的 Docker Hub 用户名；
+在 NAS 上新建一个目录（如 `/volume1/docker/duwrbook`），只需放入 2 个文件：
+- 将 [`docker-compose.nas.yml`](docker-compose.nas.yml) 改名为 `docker-compose.yml`；
 - 放入 [`update.sh`](update.sh)。
 
 首次启动或以后每次发布新版本后，在 NAS 该目录执行一条命令即可：
@@ -26,11 +26,11 @@ bash update.sh
 
 脚本会自动完成：**备份 `data/wrongbook.db`（保留最近 10 份）→ 拉取 Docker Hub 最新镜像 → 平滑重启容器 → 清理旧镜像 → 校验 `/api/health` 新版本号**。
 
-> 提示：在网页 **「设置 → 版本与 Docker 更新」** 中填入 `https://raw.githubusercontent.com/<你的GitHub用户名>/<仓库名>/main/VERSION`，即可在网页端一键检查远程是否有新版本。
+> 提示：在网页 **「设置 → 版本与 Docker 更新」** 中填入 `https://raw.githubusercontent.com/crashdada/duwrbook/main/VERSION`，即可在网页端一键检查远程是否有新版本。
 
 ## 2. NAS 本地源码直接构建部署（备选）
 
-如果不想走 Docker Hub，也可以直接把整个 `wrongbook` 目录上传到 NAS，执行：
+如果不想走 Docker Hub，也可以直接把整个 `duwrbook` 目录上传到 NAS，执行：
 
 ```bash
 docker compose up -d --build

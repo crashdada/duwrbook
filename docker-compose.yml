@@ -1,10 +1,10 @@
 services:
-  wrongbook:
+  duwrbook:
     build:
       context: .
       dockerfile: Dockerfile
     platform: linux/amd64
-    container_name: wrongbook
+    container_name: duwrbook
     restart: unless-stopped
     ports:
       - "8080:8080"

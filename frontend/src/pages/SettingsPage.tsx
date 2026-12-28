@@ -384,7 +384,7 @@ export const SettingsPage: React.FC = () => {
             <input
               value={updateCheckUrl}
               onChange={(e) => setUpdateCheckUrl(e.target.value)}
-              placeholder="例如：https://raw.githubusercontent.com/你的用户名/wrongbook/main/VERSION"
+              placeholder="例如：https://raw.githubusercontent.com/crashdada/duwrbook/main/VERSION"
               className="flex-1 h-9 rounded-xl border border-zinc-200 px-3 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
             <button

@@ -35,7 +35,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-semibold text-[15px] tracking-tight text-zinc-900">拾错 WrongBook</div>
+            <div className="font-semibold text-[15px] tracking-tight text-zinc-900">拾错 duwrbook</div>
             <div className="text-[11px] text-zinc-400">中学全科智能错题本</div>
           </div>
         </div>

@@ -38,7 +38,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/wrongbook:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/wrongbook:${{ steps.app_ver.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/duwrbook:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/duwrbook:${{ steps.app_ver.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
