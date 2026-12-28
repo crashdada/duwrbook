@@ -33,6 +33,12 @@ export interface ExtractedQuestion {
   // 前端临时编辑字段
   selected?: boolean;
   figure_paths?: string[];
+  // 多小问筛选原始快照（用于无损勾选/取消勾选 (1)(2)(3)(4)）
+  raw_question_md?: string;
+  raw_student_answer?: string;
+  raw_correct_answer?: string;
+  raw_analysis_md?: string;
+  selected_sub_keys?: string[];
 }
 
 export interface VariantQuestion {

@@ -21,6 +21,7 @@ import {
 } from '../components/ImageCropper';
 import { MathMarkdown } from '../components/MathMarkdown';
 import { ERROR_REASONS, ExtractedQuestion, SUBJECTS } from '../types';
+import { filterTextBySubQuestions, parseSubQuestions } from '../utils/subQuestions';
 
 interface CapturePageProps {
   onSaved: () => void;
@@ -113,11 +114,19 @@ export const CapturePage: React.FC<CapturePageProps> = ({ onSaved, onGoSettings 
         return;
       }
 
-      const mapped = res.questions.map((q) => ({
-        ...q,
-        selected: useSingle ? true : q.is_marked_wrong,
-        figure_paths: q.figure_paths || [],
-      }));
+      const mapped = res.questions.map((q) => {
+        const parsed = parseSubQuestions(q.question_md);
+        return {
+          ...q,
+          selected: useSingle ? true : q.is_marked_wrong,
+          figure_paths: q.figure_paths || [],
+          raw_question_md: q.question_md,
+          raw_student_answer: q.student_answer,
+          raw_correct_answer: q.correct_answer,
+          raw_analysis_md: q.analysis_md,
+          selected_sub_keys: parsed ? parsed.items.map((it) => it.key) : undefined,
+        };
+      });
       // 如果整页模式全没标错，则默认勾选第一题方便确认
       if (!mapped.some((m) => m.selected) && mapped.length > 0) {
         mapped[0].selected = true;
@@ -191,6 +200,60 @@ export const CapturePage: React.FC<CapturePageProps> = ({ onSaved, onGoSettings 
 
   const updateCandidate = (idx: number, patch: Partial<ExtractedQuestion>) => {
     setCandidates((prev) => prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+  };
+
+  const toggleSubQuestion = (idx: number, subKey: string) => {
+    setCandidates((prev) =>
+      prev.map((item, i) => {
+        if (i !== idx) return item;
+        const parsed = parseSubQuestions(item.raw_question_md || item.question_md);
+        if (!parsed) return item;
+        const allKeys = parsed.items.map((it) => it.key);
+        const current = new Set(item.selected_sub_keys || allKeys);
+        if (current.has(subKey)) {
+          // 至少保留 1 个小问
+          if (current.size <= 1) return item;
+          current.delete(subKey);
+        } else {
+          current.add(subKey);
+        }
+        const orderedNext = allKeys.filter((k) => current.has(k));
+        const nextSet = new Set(orderedNext);
+        return {
+          ...item,
+          selected_sub_keys: orderedNext,
+          question_md: filterTextBySubQuestions(item.raw_question_md || item.question_md, nextSet),
+          student_answer: filterTextBySubQuestions(
+            item.raw_student_answer ?? item.student_answer,
+            nextSet
+          ),
+          correct_answer: filterTextBySubQuestions(
+            item.raw_correct_answer ?? item.correct_answer,
+            nextSet
+          ),
+          analysis_md: filterTextBySubQuestions(item.raw_analysis_md ?? item.analysis_md, nextSet),
+        };
+      })
+    );
+  };
+
+  const selectAllSubQuestions = (idx: number) => {
+    setCandidates((prev) =>
+      prev.map((item, i) => {
+        if (i !== idx) return item;
+        const parsed = parseSubQuestions(item.raw_question_md || item.question_md);
+        if (!parsed) return item;
+        const allKeys = parsed.items.map((it) => it.key);
+        return {
+          ...item,
+          selected_sub_keys: allKeys,
+          question_md: item.raw_question_md || item.question_md,
+          student_answer: item.raw_student_answer ?? item.student_answer,
+          correct_answer: item.raw_correct_answer ?? item.correct_answer,
+          analysis_md: item.raw_analysis_md ?? item.analysis_md,
+        };
+      })
+    );
   };
 
   return (
@@ -478,6 +541,52 @@ export const CapturePage: React.FC<CapturePageProps> = ({ onSaved, onGoSettings 
                     </button>
                   </div>
                 </div>
+
+                {/* 多小问一键勾选条（自动检测 (1)(2)(3)(4) 等，点选即可只收录错的小问） */}
+                {(() => {
+                  const parsedSubs = parseSubQuestions(item.raw_question_md || item.question_md);
+                  if (!parsedSubs) return null;
+                  const activeSet = new Set(
+                    item.selected_sub_keys || parsedSubs.items.map((it) => it.key)
+                  );
+                  const allSelected = activeSet.size === parsedSubs.items.length;
+                  return (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-indigo-50/50 border border-indigo-100 px-3.5 py-2 text-xs">
+                      <span className="font-medium text-indigo-800">
+                        只收做错的小问（已选 {activeSet.size}/{parsedSubs.items.length}）：
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {parsedSubs.items.map((sub) => {
+                          const checked = activeSet.has(sub.key);
+                          return (
+                            <button
+                              key={sub.key}
+                              type="button"
+                              onClick={() => toggleSubQuestion(idx, sub.key)}
+                              className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-medium border transition ${
+                                checked
+                                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                                  : 'bg-white border-zinc-200 text-zinc-500 hover:border-indigo-300 hover:text-indigo-700'
+                              }`}
+                            >
+                              {checked && <Check className="w-3 h-3" />}
+                              {sub.label}
+                            </button>
+                          );
+                        })}
+                        {!allSelected && (
+                          <button
+                            type="button"
+                            onClick={() => selectAllSubQuestions(idx)}
+                            className="ml-1 text-[11px] text-indigo-600 hover:underline"
+                          >
+                            恢复全选
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* 渲染预览 + 可编辑原文 */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
