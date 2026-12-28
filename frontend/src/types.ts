@@ -113,9 +113,25 @@ export interface PublicSettings {
   openai_base_url: string;
   openai_vision_model: string;
   openai_reasoning_model: string;
+  proxy_enabled?: boolean;
   proxy_url: string;
   enable_science_double_check: boolean;
   update_check_url?: string;
+  update_webhook_url?: string;
+  has_update_webhook_token?: boolean;
+  update_webhook_token_masked?: string;
+}
+
+export interface ProxyTestResult {
+  mode: string;
+  all_ok: boolean;
+  results: {
+    name: string;
+    ok: boolean;
+    status: number;
+    ms: number;
+    error: string;
+  }[];
 }
 
 export interface SystemVersionInfo {

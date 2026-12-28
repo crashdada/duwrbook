@@ -26,9 +26,17 @@ class AISettings(BaseModel):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_vision_model: str = "gpt-4o-mini"
     openai_reasoning_model: str = "gpt-4o-mini"
+    proxy_enabled: bool = True
     proxy_url: str = ""
     enable_science_double_check: bool = True
-    update_check_url: str = ""
+    update_check_url: str = "https://raw.githubusercontent.com/crashdada/duwrbook/main/VERSION"
+    update_webhook_url: str = ""
+    update_webhook_token: str = ""
+
+    def effective_proxy(self) -> str:
+        if not self.proxy_enabled:
+            return ""
+        return self.proxy_url.strip()
 
 
 def _env_defaults() -> AISettings:
@@ -42,9 +50,15 @@ def _env_defaults() -> AISettings:
         openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
         openai_vision_model=os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini"),
         openai_reasoning_model=os.getenv("OPENAI_REASONING_MODEL", "gpt-4o-mini"),
+        proxy_enabled=os.getenv("PROXY_ENABLED", "true").lower() == "true",
         proxy_url=os.getenv("HTTPS_PROXY", os.getenv("HTTP_PROXY", "")),
         enable_science_double_check=os.getenv("ENABLE_SCIENCE_DOUBLE_CHECK", "true").lower() == "true",
-        update_check_url=os.getenv("UPDATE_CHECK_URL", ""),
+        update_check_url=os.getenv(
+            "UPDATE_CHECK_URL",
+            "https://raw.githubusercontent.com/crashdada/duwrbook/main/VERSION",
+        ),
+        update_webhook_url=os.getenv("UPDATE_WEBHOOK_URL", ""),
+        update_webhook_token=os.getenv("UPDATE_WEBHOOK_TOKEN", ""),
     )
 
 

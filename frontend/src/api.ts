@@ -1,6 +1,7 @@
 import type {
   ExtractedQuestion,
   Mistake,
+  ProxyTestResult,
   PublicSettings,
   Stats,
   SystemVersionInfo,
@@ -42,6 +43,16 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: url || '' }),
+    }),
+  testProxy: (body: { proxy_enabled: boolean; proxy_url: string }) =>
+    request<ProxyTestResult>('/api/system/test-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  triggerRemoteUpdate: () =>
+    request<{ ok: boolean; message: string }>('/api/system/trigger-update', {
+      method: 'POST',
     }),
 
   uploadImage: (

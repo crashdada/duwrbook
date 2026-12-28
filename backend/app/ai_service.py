@@ -17,8 +17,9 @@ class AIServiceError(RuntimeError):
 
 def _build_client(settings: AISettings, timeout: float = 90.0) -> httpx.AsyncClient:
     kwargs: Dict[str, Any] = {"timeout": timeout}
-    if settings.proxy_url.strip():
-        kwargs["proxy"] = settings.proxy_url.strip()
+    proxy = settings.effective_proxy()
+    if proxy:
+        kwargs["proxy"] = proxy
     return httpx.AsyncClient(**kwargs)
 
 

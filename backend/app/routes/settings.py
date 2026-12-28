@@ -19,9 +19,13 @@ def _public_settings(cfg: AISettings) -> dict:
         "openai_base_url": cfg.openai_base_url,
         "openai_vision_model": cfg.openai_vision_model,
         "openai_reasoning_model": cfg.openai_reasoning_model,
+        "proxy_enabled": cfg.proxy_enabled,
         "proxy_url": cfg.proxy_url,
         "enable_science_double_check": cfg.enable_science_double_check,
         "update_check_url": cfg.update_check_url,
+        "update_webhook_url": cfg.update_webhook_url,
+        "has_update_webhook_token": bool(cfg.update_webhook_token.strip()),
+        "update_webhook_token_masked": mask_secret(cfg.update_webhook_token),
     }
 
 
@@ -35,7 +39,7 @@ def update_settings(payload: SettingsUpdateRequest):
     current = load_settings().model_dump()
     updates = payload.model_dump(exclude_none=True)
     # 留空密钥字段表示不修改已有密钥
-    for secret_field in ("gemini_api_key", "openai_api_key"):
+    for secret_field in ("gemini_api_key", "openai_api_key", "update_webhook_token"):
         if secret_field in updates and updates[secret_field] == "":
             updates.pop(secret_field)
     current.update(updates)

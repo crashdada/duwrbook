@@ -2,6 +2,7 @@ import os
 import re
 import sqlite3
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Tuple
@@ -70,8 +71,9 @@ async def check_update(payload: CheckUpdateRequest):
         )
 
     client_kwargs = {"timeout": 15.0, "follow_redirects": True}
-    if cfg.proxy_url.strip():
-        client_kwargs["proxy"] = cfg.proxy_url.strip()
+    proxy = cfg.effective_proxy()
+    if proxy:
+        client_kwargs["proxy"] = proxy
 
     try:
         async with httpx.AsyncClient(**client_kwargs) as client:
@@ -142,3 +144,69 @@ def download_db_backup(background_tasks: BackgroundTasks):
         filename=download_name,
         media_type="application/octet-stream",
     )
+
+
+class ProxyTestRequest(BaseModel):
+    proxy_enabled: bool = True
+    proxy_url: str = ""
+
+
+@router.post("/test-proxy")
+async def test_proxy(payload: ProxyTestRequest):
+    proxy = payload.proxy_url.strip() if payload.proxy_enabled else ""
+    client_kwargs = {"timeout": 10.0, "follow_redirects": True}
+    if proxy:
+        client_kwargs["proxy"] = proxy
+
+    targets = [
+        ("Google Gemini API", "https://generativelanguage.googleapis.com"),
+        ("GitHub 更新源", "https://raw.githubusercontent.com/crashdada/duwrbook/main/VERSION"),
+    ]
+    results = []
+    async with httpx.AsyncClient(**client_kwargs) as client:
+        for name, url in targets:
+            t0 = time.perf_counter()
+            try:
+                resp = await client.get(url)
+                ms = int((time.perf_counter() - t0) * 1000)
+                # Gemini 根路径返回 404/200 都代表网络与 TLS 正常连通
+                ok = resp.status_code < 500
+                results.append({"name": name, "ok": ok, "status": resp.status_code, "ms": ms, "error": ""})
+            except Exception as exc:
+                ms = int((time.perf_counter() - t0) * 1000)
+                results.append({"name": name, "ok": False, "status": 0, "ms": ms, "error": str(exc)})
+
+    return {
+        "mode": f"代理 ({proxy})" if proxy else "直连（未启用代理）",
+        "all_ok": all(r["ok"] for r in results),
+        "results": results,
+    }
+
+
+@router.post("/trigger-update")
+async def trigger_remote_update():
+    cfg = load_settings()
+    url = cfg.update_webhook_url.strip()
+    if not url:
+        raise HTTPException(
+            status_code=400,
+            detail="尚未配置远程更新 Webhook 地址（例如 NAS 上的 Watchtower HTTP API 地址）。",
+        )
+
+    headers = {}
+    if cfg.update_webhook_token.strip():
+        headers["Authorization"] = f"Bearer {cfg.update_webhook_token.strip()}"
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(url, headers=headers)
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=400, detail=f"触发远程更新失败：{exc}") from exc
+
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=400,
+            detail=f"更新服务返回错误 ({resp.status_code})：{resp.text[:200]}",
+        )
+
+    return {"ok": True, "message": "已向更新服务发送升级指令，容器将在约 10~30 秒内自动拉取最新镜像并重启，稍后刷新页面即可。"}

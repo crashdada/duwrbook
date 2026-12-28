@@ -79,6 +79,9 @@ class SettingsUpdateRequest(BaseModel):
     openai_base_url: Optional[str] = None
     openai_vision_model: Optional[str] = None
     openai_reasoning_model: Optional[str] = None
+    proxy_enabled: Optional[bool] = None
     proxy_url: Optional[str] = None
     enable_science_double_check: Optional[bool] = None
     update_check_url: Optional[str] = None
+    update_webhook_url: Optional[str] = None
+    update_webhook_token: Optional[str] = None
